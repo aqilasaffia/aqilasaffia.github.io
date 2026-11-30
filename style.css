@@ -1824,6 +1824,16 @@ body:has(dialog[open]) {
   from { opacity: 0; translate: -10px 0; }
 }
 
+.crate-hint {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.crate-hint::after {
+  content: " \2193";
+}
+
 .crate {
   display: flex;
   gap: 18px;

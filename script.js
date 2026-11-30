@@ -313,6 +313,50 @@ if (timeline && !reduceMotion) {
   fillLine();
 }
 
+const deck = document.querySelector('.deck');
+
+if (deck) {
+  const record = deck.querySelector('.record');
+  const label = record.querySelector('.record-label b');
+  const tracklist = deck.querySelector('.tracklist');
+  const discs = document.querySelectorAll('.disc');
+
+  const play = disc => {
+    discs.forEach(d => {
+      const on = d === disc;
+      d.classList.toggle('active', on);
+      d.setAttribute('aria-selected', on);
+    });
+    record.style.setProperty('--label', disc.style.getPropertyValue('--label'));
+    label.textContent = disc.dataset.name;
+    tracklist.querySelector('h3').textContent = disc.dataset.name;
+    const list = tracklist.querySelector('ol');
+    list.replaceChildren(...disc.dataset.skills.split('|').map((skill, i) => {
+      const item = document.createElement('li');
+      const num = document.createElement('span');
+      num.textContent = String(i + 1).padStart(2, '0');
+      item.append(num, skill.replace('&amp;', '&'));
+      return item;
+    }));
+    if (reduceMotion) return;
+    deck.classList.remove('swap', 'spinning');
+    void deck.offsetWidth;
+    deck.classList.add('swap');
+    setTimeout(() => {
+      deck.classList.remove('swap');
+      deck.classList.add('spinning');
+    }, 550);
+  };
+
+  discs.forEach(disc => disc.addEventListener('click', () => play(disc)));
+
+  if (!reduceMotion) {
+    new IntersectionObserver(([entry]) => {
+      deck.classList.toggle('spinning', entry.isIntersecting);
+    }, { threshold: 0.4 }).observe(deck);
+  }
+}
+
 const contactForm = document.getElementById('contact-form');
 
 if (contactForm) {
